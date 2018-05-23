@@ -258,7 +258,7 @@ def get_results(filename):
     parsers = defaultdict(si_parser)
 
     with open(filename, "r") as file:
-        re_line = re.compile(r"^(.+\.pipeline_test) - (.*)$")
+        re_line = re.compile(r"^(.+\.pipeline_test) (.*) - (.*)$")
 
         for line in file:
             match = re_line.match(line)
@@ -266,7 +266,7 @@ def get_results(filename):
                 continue
 
             name = match.group(1)
-            message = match.group(2)
+            message = match.group(3)
 
             stats = parsers[name].parse(message)
             if stats is not None:
