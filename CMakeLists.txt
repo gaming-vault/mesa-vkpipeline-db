@@ -4,6 +4,7 @@ project(vkpipeline-db)
 
 find_package(Vulkan REQUIRED)
 
+SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fopenmp")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Wall")
 set(CMAKE_C_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -Wall")
 if(CMAKE_COMPILER_IS_GNUCXX)
