@@ -42,6 +42,13 @@
 
 #include "serialize.h"
 
+enum vendors {
+    VENDOR_AMD = 0x1002,
+    VENDOR_INTEL = 0x8086
+};
+
+enum vendors vendor;
+
 #define unlikely(x) __builtin_expect(!!(x), 0)
 
 int max_threads;
@@ -130,7 +137,7 @@ struct shader_stats
         return -1;
 
 static int
-parse_shader_stats(char *buf, struct shader_stats *stats)
+amd_parse_shader_stats(char *buf, struct shader_stats *stats)
 {
     char *line;
     char *saveptr;
@@ -179,39 +186,28 @@ is_shader_stage_valid(VkDevice device, VkPipeline pipeline,
 }
 
 static int
-get_shader_stats(VkDevice device, VkPipeline pipeline,
-                 VkShaderStageFlagBits stage,
-                 struct shader_stats *stats)
+get_shader_info(VkDevice device, VkPipeline pipeline,
+                VkShaderStageFlagBits stage,
+                char **shader_info)
 {
     VkResult result;
     size_t size;
-    char *buf;
-    int ret = 0;
 
     result = vkGetShaderInfo(device, pipeline, stage,
                              VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD, &size, NULL);
     if (unlikely(result != VK_SUCCESS))
         return -1;
 
-    buf = malloc(size);
-    if (unlikely(!buf))
+    *shader_info = malloc(size);
+    if (unlikely(!*shader_info))
         return -1;
 
     result = vkGetShaderInfo(device, pipeline, stage,
-                             VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD, &size, buf);
-    if (unlikely(result != VK_SUCCESS)) {
-        ret = -1;
-        goto fail;
-    }
+                             VK_SHADER_INFO_TYPE_DISASSEMBLY_AMD, &size, *shader_info);
+    if (unlikely(result != VK_SUCCESS))
+         return -1;
 
-    if (unlikely(parse_shader_stats(buf, stats) < 0)) {
-        ret = -1;
-        goto fail;
-    }
-
-fail:
-    free(buf);
-    return ret;
+    return 0;
 }
 
 static const char *
@@ -229,8 +225,8 @@ get_shader_stage_name(VkShaderStageFlagBits stage)
 }
 
 static void
-print_shader_stats(const char *pipeline_name, VkShaderStageFlagBits stage,
-                   const struct shader_stats *stats)
+amd_print_shader_stats(const char *pipeline_name, VkShaderStageFlagBits stage,
+                       const struct shader_stats *stats)
 {
     pthread_mutex_lock(&printf_mutex);
     printf("%s (%s) - ", pipeline_name, get_shader_stage_name(stage));
@@ -364,18 +360,42 @@ create_pipeline(VkDevice device, const char *pipeline_name,
     for (uint32_t i = 0; i < info->stageCount; i++) {
         VkPipelineShaderStageCreateInfo *pCreateInfo = &info->pShaderStagesInfo[i];
         VkShaderStageFlagBits stage = pCreateInfo->stage;
-        struct shader_stats stats = {};
 
         if (!is_shader_stage_valid(device, pipeline, stage))
             continue;
 
-        ret = get_shader_stats(device, pipeline, stage, &stats);
+        char *shader_info = NULL;
+        ret = get_shader_info(device, pipeline, stage, &shader_info);
         if (unlikely(ret < 0)) {
-            fprintf(stderr, "Failed to get shader stats!\n");
+            fprintf(stderr, "Failed to get shader info!\n");
             goto fail;
         }
 
-        print_shader_stats(pipeline_name, stage, &stats);
+        if (vendor == VENDOR_AMD) {
+            struct shader_stats stats = {};
+            if (unlikely(amd_parse_shader_stats(shader_info, &stats) < 0)) {
+                ret = -1;
+                free(shader_info);
+                goto fail;
+            }
+            amd_print_shader_stats(pipeline_name, stage, &stats);
+        } else {
+            char *line = NULL;
+
+            pthread_mutex_lock(&printf_mutex);
+
+            line = strtok(shader_info, "\r\n");
+            while (line != NULL) {
+                printf("%s - %s\n",
+                       current_pipeline_names[omp_get_thread_num()],
+                       line);
+                line = strtok(NULL, "\r\n");
+            }
+
+            pthread_mutex_unlock(&printf_mutex);
+        }
+
+        free(shader_info);
     }
 
 fail:
@@ -508,6 +528,7 @@ int main(int argc, char **argv)
 
     VkPhysicalDeviceProperties device_properties;
     vkGetPhysicalDeviceProperties(physical_devices[0], &device_properties);
+    vendor = device_properties.vendorID;
     fprintf(stderr, "GPU: %s\n", device_properties.deviceName);
 
     /* Get queue properties. */
