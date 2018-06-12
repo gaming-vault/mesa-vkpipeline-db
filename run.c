@@ -264,6 +264,7 @@ create_graphics_pipeline(VkDevice device, struct pipeline_info *info,
         return result;
 
     /* Graphics pipeline. */
+    pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
     pipelineInfo.stageCount = info->stageCount;
     pipelineInfo.pStages = info->pShaderStagesInfo;
     pipelineInfo.pVertexInputState = &info->vertexInputState;
@@ -292,6 +293,7 @@ create_compute_pipeline(VkDevice device, struct pipeline_info *info,
     VkComputePipelineCreateInfo pipelineInfo = {};
 
     /* Compute pipeline. */
+    pipelineInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
     pipelineInfo.stage = *info->pShaderStagesInfo;
     pipelineInfo.layout = layout;
 
