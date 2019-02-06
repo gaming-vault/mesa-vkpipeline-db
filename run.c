@@ -374,11 +374,10 @@ create_pipeline(VkDevice device, const char *pipeline_name,
         if (vendor == VENDOR_AMD) {
             struct shader_stats stats = {};
             if (unlikely(amd_parse_shader_stats(shader_info, &stats) < 0)) {
-                ret = -1;
-                free(shader_info);
-                goto fail;
+                fprintf(stderr, "Failed to parse AMD shader statistics!\n");
+            } else {
+                amd_print_shader_stats(pipeline_name, stage, &stats);
             }
-            amd_print_shader_stats(pipeline_name, stage, &stats);
         } else {
             char *line = NULL;
 
