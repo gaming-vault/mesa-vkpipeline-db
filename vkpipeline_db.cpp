@@ -121,6 +121,7 @@ vkpipeline_db_DestroyInstance(
     const VkAllocationCallbacks                 *pAllocator)
 {
     lock_guard_t l(global_lock);
+    instance_dispatch[GetKey(instance)].DestroyInstance(instance, pAllocator);
     instance_dispatch.erase(GetKey(instance));
 }
 
@@ -236,6 +237,7 @@ vkpipeline_db_DestroyDevice(
     const VkAllocationCallbacks                 *pAllocator)
 {
     lock_guard_t l(global_lock);
+    device_dispatch[GetKey(device)].DestroyDevice(device, pAllocator);
     device_dispatch.erase(GetKey(device));
 }
 
