@@ -137,7 +137,7 @@ vkpipeline_db_EnumerateInstanceLayerProperties(
         strcpy(pProperties->layerName, "VK_LAYER_vkpipeline_db");
         strcpy(pProperties->description, "vkpipeline-db capture layer");
         pProperties->implementationVersion = 1;
-        pProperties->specVersion = VK_API_VERSION_1_0;
+        pProperties->specVersion = VK_MAKE_VERSION(1, 0, VK_HEADER_VERSION);
     }
 
     return VK_SUCCESS;
