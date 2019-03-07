@@ -498,7 +498,10 @@ int main(int argc, char **argv)
     /**
      * Instance creation.
      */
+    VkApplicationInfo appInfo = {};
+    appInfo.pApplicationName = "vkpipeline-db";
     VkInstanceCreateInfo instanceCreateInfo = {};
+    instanceCreateInfo.pApplicationInfo = &appInfo;
     instanceCreateInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
 
     result = vkCreateInstance(&instanceCreateInfo, NULL, &instance);
