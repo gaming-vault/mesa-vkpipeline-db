@@ -1,5 +1,5 @@
 {
-    "file_format_version" : "1.0.0",
+    "file_format_version" : "1.1.1",
     "layer" : {
         "name": "VK_LAYER_vkpipeline_db",
         "type": "GLOBAL",
@@ -8,8 +8,8 @@
         "implementation_version": "1",
         "description": "vkpipeline-db capture layer",
         "functions": {
-            "vkGetInstanceProcAddr": "vkpipeline_db_GetInstanceProcAddr",
-            "vkGetDeviceProcAddr": "vkpipeline_db_GetDeviceProcAddr"
+            "vkNegotiateLoaderLayerInterfaceVersion":
+                "vkpipeline_db_NegotiateLoaderLayerInterfaceVersion"
         },
         "enable_environment": {
             "ENABLE_VKPIPELINE_DB": "1"

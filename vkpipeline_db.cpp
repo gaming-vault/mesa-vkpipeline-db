@@ -1010,9 +1010,9 @@ vkpipeline_db_CreateComputePipelines(
     return result;
 }
 
-VK_LAYER_EXPORT PFN_vkVoidFunction VKAPI_CALL
+static PFN_vkVoidFunction
 vkpipeline_db_GetDeviceProcAddr(VkDevice device, const char *pName);
-VK_LAYER_EXPORT PFN_vkVoidFunction VKAPI_CALL
+static PFN_vkVoidFunction
 vkpipeline_db_GetInstanceProcAddr(VkInstance instance, const char *pName);
 
 #define FUNC(name) (void *)vkpipeline_db_##name
@@ -1048,7 +1048,7 @@ static const struct {
 
 #undef FUNC
 
-VK_LAYER_EXPORT PFN_vkVoidFunction VKAPI_CALL
+static PFN_vkVoidFunction
 vkpipeline_db_GetDeviceProcAddr(
     VkDevice                                    device,
     const char                                  *pName)
@@ -1062,7 +1062,7 @@ vkpipeline_db_GetDeviceProcAddr(
     return device_dispatch[GetKey(device)].GetDeviceProcAddr(device, pName);
 }
 
-VK_LAYER_EXPORT PFN_vkVoidFunction VKAPI_CALL
+static PFN_vkVoidFunction
 vkpipeline_db_GetInstanceProcAddr(
     VkInstance                                  instance,
     const char                                  *pName)
@@ -1074,4 +1074,18 @@ vkpipeline_db_GetInstanceProcAddr(
 
     lock_guard_t l(global_lock);
     return instance_dispatch[GetKey(instance)].GetInstanceProcAddr(instance, pName);
+}
+
+VK_LAYER_EXPORT VkResult VKAPI_CALL
+vkpipeline_db_NegotiateLoaderLayerInterfaceVersion(
+    VkNegotiateLayerInterface *pVersionStruct)
+{
+    if (pVersionStruct->loaderLayerInterfaceVersion > 2)
+        pVersionStruct->loaderLayerInterfaceVersion = 2;
+
+    pVersionStruct->pfnGetInstanceProcAddr = vkpipeline_db_GetInstanceProcAddr;
+    pVersionStruct->pfnGetDeviceProcAddr = vkpipeline_db_GetDeviceProcAddr;
+    pVersionStruct->pfnGetPhysicalDeviceProcAddr = NULL;
+
+    return VK_SUCCESS;
 }
