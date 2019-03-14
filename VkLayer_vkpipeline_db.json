@@ -4,7 +4,7 @@
         "name": "VK_LAYER_vkpipeline_db",
         "type": "GLOBAL",
         "library_path": "libVkLayer_vkpipeline_db.so",
-        "api_version": "1.0.61",
+        "api_version": "1.1.102",
         "implementation_version": "1",
         "description": "vkpipeline-db capture layer",
         "functions": {
