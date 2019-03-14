@@ -876,10 +876,13 @@ get_graphics_pipeline_info(const VkGraphicsPipelineCreateInfo *pCreateInfo)
     pipeline->inputAssemblyState = *pCreateInfo->pInputAssemblyState;
     if (pCreateInfo->pTessellationState)
         pipeline->tessellationState = *pCreateInfo->pTessellationState;
-    pipeline->viewportState = *pCreateInfo->pViewportState;
+    if (pCreateInfo->pViewportState)
+        pipeline->viewportState = *pCreateInfo->pViewportState;
     pipeline->rasterizationState = *pCreateInfo->pRasterizationState;
-    pipeline->multisampleState = *pCreateInfo->pMultisampleState;
-    pipeline->depthStencilState = *pCreateInfo->pDepthStencilState;
+    if (pCreateInfo->pMultisampleState)
+        pipeline->multisampleState = *pCreateInfo->pMultisampleState;
+    if (pCreateInfo->pDepthStencilState)
+        pipeline->depthStencilState = *pCreateInfo->pDepthStencilState;
     if (pCreateInfo->pColorBlendState)
         pipeline->colorBlendState = *pCreateInfo->pColorBlendState;
     if (pCreateInfo->pDynamicState)
