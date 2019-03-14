@@ -302,7 +302,7 @@ create_graphics_pipeline(VkDevice device, struct pipeline_info *info,
     pipelineInfo.layout = layout;
     pipelineInfo.renderPass = renderPass;
 
-    result = vkCreateGraphicsPipelines(device, NULL, 1, &pipelineInfo,
+    result = vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
                                        NULL, pipeline);
 
     vkDestroyRenderPass(device, renderPass, NULL);
@@ -320,7 +320,7 @@ create_compute_pipeline(VkDevice device, struct pipeline_info *info,
     pipelineInfo.stage = *info->pShaderStagesInfo;
     pipelineInfo.layout = layout;
 
-    return vkCreateComputePipelines(device, NULL, 1, &pipelineInfo,
+    return vkCreateComputePipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
                                     NULL, pipeline);
 }
 static int
