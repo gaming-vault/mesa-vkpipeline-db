@@ -558,6 +558,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "WARNING: could not install SIGSEGV handler.\n");
 
     setenv("ANV_ENABLE_PIPELINE_CACHE", "false", 1);
+    setenv("RADV_DEBUG", "checkir", 1);
 
     #pragma omp parallel if(max_threads > 1 && pipeline_test_length > max_threads)
     {
