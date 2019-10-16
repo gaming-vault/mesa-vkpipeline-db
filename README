@@ -20,8 +20,8 @@ One component of vkpipeline-db is a Vulkan layer that allows to capture
 pipelines.
 
 # Set up the layer
-$ export VK_LAYER_PATH=$VK_LAYER_PATH:path_to_VkLayer_vkpipeline_db.json
-$ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:path_to_libVkLayer_vkpipeline_db.so
+$ export VK_LAYER_PATH=$VK_LAYER_PATH:directory_of_VkLayer_vkpipeline_db.json
+$ export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:directory_of_libVkLayer_vkpipeline_db.so
 $ export VK_INSTANCE_LAYERS=VK_LAYER_vkpipeline_db
 
 # Create directory for pipeline files
