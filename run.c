@@ -179,15 +179,15 @@ amd_parse_shader_stats(char *buf, struct shader_stats *stats)
     if (unlikely(!line))
         return -1;
 
-    PARSE_STAT("SGPRS: %d\n", &stats->num_sgprs);
-    PARSE_STAT("VGPRS: %d\n", &stats->num_vgprs);
+    PARSE_STAT("SGPRs: %d\n", &stats->num_sgprs);
+    PARSE_STAT("VGPRs: %d\n", &stats->num_vgprs);
     PARSE_STAT("Spilled SGPRs: %d\n", &stats->num_spilled_sgprs);
     PARSE_STAT("Spilled VGPRs: %d\n", &stats->num_spilled_vgprs);
-    PARSE_STAT("PrivMem VGPRS: %d\n", &stats->priv_mem_vgprs);
-    PARSE_STAT("Code Size: %d bytes\n", &stats->code_size);
-    PARSE_STAT("LDS: %d blocks\n", &stats->lds);
-    PARSE_STAT("Scratch: %d bytes per wave\n", &stats->scratch);
-    PARSE_STAT("Max Waves: %d\n", &stats->max_waves);
+    PARSE_STAT("PrivMem VGPRs: %d\n", &stats->priv_mem_vgprs);
+    PARSE_STAT("Code size: %d bytes\n", &stats->code_size);
+    PARSE_STAT("LDS size: %d blocks\n", &stats->lds);
+    PARSE_STAT("Scratch size: %d bytes per wave\n", &stats->scratch);
+    PARSE_STAT("Subgroups per SIMD: %d\n", &stats->max_waves);
 
     return 0;
 }
